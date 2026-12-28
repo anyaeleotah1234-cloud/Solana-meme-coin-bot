@@ -192,3 +192,48 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') return sendJson(res, 200, { ok: true });
 
   if (url.pathname === '/api/health' || url.pathname
+ame === '/health') {
+    return sendJson(res, 200, { ok: true, running: state.running });
+  }
+  if (url.pathname === '/api/state') {
+    return sendJson(res, 200, state);
+  }
+  if (url.pathname === '/api/start' && req.method === 'POST') {
+    startBot();
+    return sendJson(res, 200, state);
+  }
+  if (url.pathname === '/api/stop' && req.method === 'POST') {
+    stopBot();
+    return sendJson(res, 200, state);
+  }
+  if (url.pathname === '/api/config' && req.method === 'POST') {
+    let body = '';
+    req.on('data', (c) => { body += c; });
+    req.on('end', () => {
+      try {
+        const data = JSON.parse(body || '{}');
+        for (const k of Object.keys(state.config)) {
+          if (data[k] !== undefined && !isNaN(Number(data[k]))) {
+            state.config[k] = Number(data[k]);
+          }
+        }
+      } catch (e) {}
+      sendJson(res, 200, state);
+    });
+    return;
+  }
+  if (url.pathname === '/' || url.pathname === '/index.html') {
+    try {
+      const html = fs.readFileSync(path.join(__dirname, '..', 'public', 'index.html'));
+      res.writeHead(200, { 'Content-Type': 'text/html' });
+      return res.end(html);
+    } catch (e) {
+      return sendJson(res, 200, { ok: true, running: state.running });
+    }
+  }
+  return sendJson(res, 404, { error: 'Not found' });
+});
+
+server.listen(PORT, () => {
+  log('Server running on port ' + PORT);
+});
