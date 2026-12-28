@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<title>MemeBot AI – Solana Demo</title>
+<style>
+:root{--bg:#0b0e14;--card:#151a23;--border:#2a3344;--text:#e8eef7;--muted:#8b9bb4;--primary:#7c5cfc;--ok:#22c55e;--bad:#ef4444;--warn:#f59e0b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.45;-webkit-font-smoothing:antialiased}
+.app{max-width:520px;margin:0 auto;padding:12px 14px 60px}
+.header{display:flex;justify-content:space-between;align-items:center;padding:12px 0 16px;position:sticky;top:0;background:var(--bg);z-index:10}
+.logo{font-weight:800;font-size:1.2rem}
+.badge{font-size:.7rem;font-weight:700;padding:4px 10px;border-radius:999px}
+.badge.demo{background:rgba(59,130,246,.2);color:#93c5fd}
+.badge.live{background:rgba(239,68,68,.25);color:#fca5a5}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px}
+.card h2{font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:none;border-radius:10px;font-weight:700;font-size:.9rem;padding:12px 16px;cursor:pointer;width:100%;margin-top:6px}
+.btn:disabled{opacity:.45}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.ok{background:var(--ok);color:#052e16}
+.btn.bad{background:var(--bad);color:#fff}
+.btn.warn{background:var(--warn);color:#1c1000}
+.btn.sec{background:#243044;color:var(--text)}
+.btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn-grid .span2{grid-column:1/-1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;text-align:center}
+.label{font-size:.75rem;color:var(--muted);margin-bottom:4px}
+.big{font-size:1.45rem;font-weight:800}
+.mono{font-family:ui-monospace,monospace;font-size:.85rem}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.small{font-size:.8rem;color:var(--muted)}
+.pos{color:#4ade80}.neg{color:#f87171}
+.hint{font-size:.75rem;color:var(--muted);margin-top:10px}
+select{width:100%;background:#0f141d;border:1px solid var(--border);color:var(--text);padding:10px;border-radius:8px}
+.list-item{padding:10px 0;border-bottom:1px solid var(--border)}
+.list-item:last-child{border-bottom:none}
+.tag{font-size:.65rem;font-weight:700;text-transform:uppercase;padding:2px 7px;border-radius:6px;background:#243044}
+.tag.approved{background:rgba(34,197,94,.2);color:#86efac}
+.tag.rejected{background:rgba(239,68,68,.2);color:#fca5a5}
+.tag.buy{background:rgba(34,197,94,.25);color:#86efac}
+.tag.sell{background:rgba(239,68,68,.25);color:#fca5a5}
+.scroll{max-height:260px;overflow-y:auto}
+.banner{background:rgba(239,68,68,.2);border:1px solid var(--bad);color:#fecaca;padding:10px 14px;border-radius:10px;margin-bottom:12px;font-size:.9rem}
+.footer{text-align:center;padding:20px 8px;font-size:.75rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="header">
+    <div class="logo">⚡ MemeBot AI</div>
+    <div class="badge demo" id="badge">DEMO ○ STOPPED</div>
+  </div>
+  <div id="error" class="banner" style="display:none"></div>
+
+  <section class="card">
+    <h2>Wallet</h2>
+    <div id="wallet-area">
+      <button class="btn primary" id="btn-connect" style="padding:16px;font-size:1rem">CONNECT PHANTOM WALLET</button>
+    </div>
+    <p class="hint">Never share your seed phrase. This app never asks for it.</p>
+  </section>
+
+  <section class="card">
+    <h2>Capital</h2>
+    <div class="grid2">
+      <div><div class="label">Demo Balance</div><div class="big" id="bal">$100.00</div></div>
+      <div>
+        <div class="label">Trade Size</div>
+        <select id="tradeSize">
+          <option value="0.5">$0.50</option>
+          <option value="1" selected>$1</option>
+          <option value="2">$2</option>
+          <option value="5">$5</option>
+        </select>
+      </div>
+    </div>
+    <div class="grid2" style="margin-top:12px">
+      <div>
+        <div class="label">Take Profit</div>
+        <select id="tp"><option value="10">10%</option><option value="20" selected>20%</option><option value="30">30%</option></select>
+      </div>
+      <div>
+        <div class="label">Stop Loss</div>
+        <select id="sl"><option value="5">5%</option><option value="8" selected>8%</option><option value="10">10%</option></select>
+      </div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Controls</h2>
+    <div class="btn-grid">
+      <button class="btn ok" id="btn-start">START DEMO</button>
+      <button class="btn sec" id="btn-stop">STOP</button>
+      <button class="btn warn" id="btn-enable-live" disabled title="Demo first">ENABLE LIVE (locked)</button>
+      <button class="btn bad span2" id="btn-emergency">EMERGENCY STOP</button>
+    </div>
+    <p class="hint">Live trading stays disabled until demo is verified. Start Demo to begin continuous scanning & simulated trades.</p>
+  </section>
+
+  <section class="card">
+    <h2>Performance</h2>
+    <div class="grid3">
+      <div><div class="label">Realized P&amp;L</div><div id="pnl">$0.00</div></div>
+      <div><div class="label">Win Rate</div><div id="winrate">0%</div></div>
+      <div><div class="label">Open / Closed</div><div id="counts">0 / 0</div></div>
+    </div>
+    <div style="margin-top:10px"><div class="label">Scanning</div><div id="scan">⚪ Idle</div></div>
+  </section>
+
+  <section class="card">
+    <h2>Open Positions</h2>
+    <div id="positions"><p class="small">None</p></div>
+  </section>
+
+  <section class="card">
+    <h2>Discovered Tokens</h2>
+    <div class="scroll" id="discovered"></div>
+  </section>
+
+  <section class="card">
+    <h2>Recent Trades</h2>
+    <div id="trades"><p class="small">None yet</p></div>
+  </section>
+
+  <footer class="footer">
+    <p>Independent Solana Meme Bot · Real DexScreener data · Demo never spends real funds</p>
+    <p>No guaranteed profits. Meme coins are high risk.</p>
+  </footer>
+</div>
+<script>
+const API = location.origin; // same origin when served by backend
+let wallet = { connected: false, publicKey: null };
+
+function $(id){ return document.getElementById(id); }
+function fmt(n){ if(n==null||isNaN(n)) return '—'; return '$'+Number(n).toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function pct(n){ if(n==null||isNaN(n)) return '—'; return (n>=0?'+':'')+Number(n).toFixed(1)+'%'; }
+function short(a){ return a? a.slice(0,4)+'…'+a.slice(-4):''; }
+
+async function api(path, opts){
+  const r = await fetch(API+path, opts);
+  const j = await r.json();
+  if(!r.ok) throw new Error(j.error||'fail');
+  return j;
+}
+
+function showErr(msg){
+  const e=$('error'); e.style.display=msg?'block':'none'; e.textContent=msg||'';
+}
+
+async function refresh(){
+  try{
+    const s = await api('/api/status');
+    const mode = s.settings.mode||'demo';
+    const run = s.botRunning;
+    $('badge').textContent = mode.toUpperCase()+' '+(run?'● RUNNING':'○ STOPPED');
+    $('badge').className = 'badge '+(mode==='live'?'live':'demo');
+    $('bal').textContent = fmt(s.demoBalance);
+    $('pnl').textContent = fmt(s.stats.realizedPnl);
+    $('pnl').className = (s.stats.realizedPnl>=0)?'pos':'neg';
+    $('winrate').textContent = (s.stats.winRate||0)+'%';
+    $('counts').textContent = (s.stats.openCount||0)+' / '+(s.stats.totalClosed||0);
+    $('scan').textContent = s.isScanning ? '🟢 Active' : '⚪ Idle';
+
+    // positions
+    const pos = s.openPositions||[];
+    $('positions').innerHTML = pos.length ? pos.map(p=>`
+      <div class="list-item">
+        <div class="row"><strong>${p.symbol}</strong><span class="mono">${short(p.mint)}</span></div>
+        <div class="row small"><span>Entry ${fmt(p.entry_price)}</span><span>Size ${fmt(p.amount_usd)}</span><span>TP ${p.take_profit_pct}% / SL ${p.stop_loss_pct}%</span></div>
+      </div>`).join('') : '<p class="small">No open positions</p>';
+
+    // discovered
+    const disc = s.discovered||[];
+    $('discovered').innerHTML = disc.slice(0,30).map(t=>`
+      <div class="list-item">
+        <div class="row"><strong>${t.symbol||'???'}</strong><span class="tag ${t.status}">${t.status}</span></div>
+        <div class="row small"><span>${fmt(t.price)}</span><span>Liq ${fmt(t.liquidity)}</span><span>Vol1h ${fmt(t.volume_h1)}</span><span class="${(t.price_change_h1||0)>=0?'pos':'neg'}">${pct(t.price_change_h1)}</span></div>
+        ${t.reason?`<div class="small">${t.reason}</div>`:''}
+      </div>`).join('') || '<p class="small">Waiting for scan…</p>';
+
+    // trades
+    const tr = s.recentTrades||[];
+    $('trades').innerHTML = tr.length ? tr.slice(0,20).map(t=>`
+      <div class="list-item">
+        <div class="row"><span class="tag ${t.side}">${(t.side||'').toUpperCase()}</span><strong>${t.symbol}</strong><span>${fmt(t.amount_usd)}</span></div>
+        <div class="row small"><span>${new Date(t.created_at).toLocaleTimeString()}</span><span>${t.mode}</span></div>
+      </div>`).join('') : '<p class="small">No trades yet</p>';
+
+    showErr('');
+  }catch(e){
+    showErr('Backend unreachable: '+e.message);
+  }
+}
+
+function getProvider(){
+  if(window.phantom?.solana?.isPhantom) return window.phantom.solana;
+  return null;
+}
+
+$('btn-connect').onclick = async ()=>{
+  showErr('');
+  try{
+    const p = getProvider();
+    if(!p){
+      if(/Android|iPhone|iPad/i.test(navigator.userAgent)){
+        const redir = encodeURIComponent(location.href);
+        location.href = `https://phantom.app/ul/v1/connect?app_url=${encodeURIComponent(location.origin)}&redirect_link=${redir}&cluster=mainnet-beta`;
+        return;
+      }
+      showErr('Phantom not found. Install extension or open in Phantom browser.');
+      window.open('https://phantom.com/download','_blank');
+      return;
+    }
+    const resp = await p.connect();
+    wallet = { connected:true, publicKey: resp.publicKey.toString() };
+    $('wallet-area').innerHTML = `
+      <div class="row"><span class="label">Address</span><span class="mono">${short(wallet.publicKey)}</span></div>
+      <button class="btn sec" id="btn-disc" style="margin-top:10px">Disconnect</button>`;
+    $('btn-disc').onclick = async ()=>{ try{await p.disconnect()}catch{} wallet={connected:false,publicKey:null}; location.reload(); };
+  }catch(e){ showErr(e.message||'Connection rejected'); }
+};
+
+$('btn-start').onclick = ()=> api('/api/start',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'demo'})}).then(refresh).catch(e=>showErr(e.message));
+$('btn-stop').onclick = ()=> api('/api/stop',{method:'POST'}).then(refresh).catch(e=>showErr(e.message));
+$('btn-emergency').onclick = ()=> api('/api/emergency-stop',{method:'POST'}).then(refresh).catch(e=>showErr(e.message));
+
+['tradeSize','tp','sl'].forEach(id=>{
+  $(id).onchange = ()=>{
+    const body = {};
+    if(id==='tradeSize') body.tradeSizeUsd = Number($('tradeSize').value);
+    if(id==='tp') body.takeProfitPct = Number($('tp').value);
+    if(id==='sl') body.stopLossPct = Number($('sl').value);
+    api('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).catch(()=>{});
+  };
+});
+
+refresh();
+setInterval(refresh, 8000);
+</script>
+</body>
+</html>
